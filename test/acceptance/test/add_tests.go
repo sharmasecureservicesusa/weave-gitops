@@ -990,7 +990,7 @@ var _ = Describe("Weave GitOps App Add Tests", func() {
 		})
 
 		By("When I rerun gitops gitops install", func() {
-			reinstallOutput, _ = runCommandAndReturnStringOutput(WEGO_BIN_PATH + " gitops install")
+			reinstallOutput, _ = runCommandAndReturnStringOutput(WEGO_BIN_PATH + " install")
 		})
 
 		By("Then I should not see any errors", func() {
@@ -1470,7 +1470,7 @@ var _ = Describe("Weave GitOps Add Tests With Long Cluster Name", func() {
 		})
 	})
 
-	It("SmokeTest - Verify that gitops can deploy an app with app-config-url set to <url>", func() {
+	FIt("SmokeTest - Verify that gitops can deploy an app with app-config-url set to <url>", func() {
 		var repoAbsolutePath string
 		var configRepoRemoteURL string
 		var listOutput string
