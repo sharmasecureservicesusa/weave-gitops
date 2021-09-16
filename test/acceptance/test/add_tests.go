@@ -989,7 +989,7 @@ var _ = Describe("Weave GitOps App Add Tests", func() {
 			Expect(folderOutput).ShouldNot(ContainSubstring("targets"))
 		})
 
-		By("When I rerun gitops gitops install", func() {
+		By("When I rerun gitops install", func() {
 			reinstallOutput, _ = runCommandAndReturnStringOutput(WEGO_BIN_PATH + " install")
 		})
 
