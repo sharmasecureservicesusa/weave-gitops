@@ -43,7 +43,7 @@ func GetGitProvider(ctx context.Context, url string) (gitproviders.GitProvider, 
 		return nil, fmt.Errorf("error detecting git provider: %w", providerNameErr)
 	}
 
-	token, tokenErr := osysClient.GetGitProviderToken()
+	token, tokenErr := osysClient.GetGitProviderToken(providerName)
 
 	if tokenErr == osys.ErrNoGitProviderTokenSet {
 		// No provider token set, we need to do the auth flow.

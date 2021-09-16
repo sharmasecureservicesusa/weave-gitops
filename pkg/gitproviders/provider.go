@@ -12,7 +12,6 @@ import (
 
 	"github.com/weaveworks/weave-gitops/pkg/utils"
 
-	"github.com/fluxcd/go-git-providers/github"
 	"github.com/fluxcd/go-git-providers/gitprovider"
 )
 
@@ -73,7 +72,7 @@ func (p defaultGitProvider) RepositoryExists(name string, owner string) (bool, e
 
 	if ownerType == AccountTypeOrg {
 		orgRef := gitprovider.OrgRepositoryRef{
-			OrganizationRef: gitprovider.OrganizationRef{Domain: github.DefaultDomain, Organization: owner},
+			OrganizationRef: gitprovider.OrganizationRef{Domain: p.GetProviderDomain(), Organization: owner},
 			RepositoryName:  name,
 		}
 		if _, err := p.provider.OrgRepositories().Get(ctx, orgRef); err != nil {
@@ -84,7 +83,7 @@ func (p defaultGitProvider) RepositoryExists(name string, owner string) (bool, e
 	}
 
 	userRepoRef := gitprovider.UserRepositoryRef{
-		UserRef:        gitprovider.UserRef{Domain: github.DefaultDomain, UserLogin: owner},
+		UserRef:        gitprovider.UserRef{Domain: p.GetProviderDomain(), UserLogin: owner},
 		RepositoryName: name,
 	}
 	if _, err := p.provider.UserRepositories().Get(ctx, userRepoRef); err != nil {
@@ -113,12 +112,12 @@ func (p defaultGitProvider) CreateRepository(name string, owner string, private 
 	}
 
 	if ownerType == AccountTypeOrg {
-		orgRef := NewOrgRepositoryRef(github.DefaultDomain, owner, name)
+		orgRef := NewOrgRepositoryRef(p.GetProviderDomain(), owner, name)
 		if err = p.CreateOrgRepository(orgRef, repoInfo, repoCreateOpts); err != nil {
 			return err
 		}
 	} else {
-		userRef := NewUserRepositoryRef(github.DefaultDomain, owner, name)
+		userRef := NewUserRepositoryRef(p.GetProviderDomain(), owner, name)
 		if err = p.CreateUserRepository(userRef, repoInfo, repoCreateOpts); err != nil {
 			return err
 		}
@@ -138,8 +137,7 @@ func (p defaultGitProvider) DeployKeyExists(owner, repoName string) (bool, error
 
 	switch ownerType {
 	case AccountTypeOrg:
-		orgRef := NewOrgRepositoryRef(github.DefaultDomain, owner, repoName)
-
+		orgRef := NewOrgRepositoryRef(p.GetProviderDomain(), owner, repoName)
 		orgRepo, err := p.provider.OrgRepositories().Get(ctx, orgRef)
 		if err != nil {
 			return false, fmt.Errorf("error getting org repo reference for owner %s, repo %s, %s ", owner, repoName, err)
@@ -157,8 +155,7 @@ func (p defaultGitProvider) DeployKeyExists(owner, repoName string) (bool, error
 		}
 
 	case AccountTypeUser:
-		userRef := NewUserRepositoryRef(github.DefaultDomain, owner, repoName)
-
+		userRef := NewUserRepositoryRef(p.GetProviderDomain(), owner, repoName)
 		userRepo, err := p.provider.UserRepositories().Get(ctx, userRef)
 		if err != nil {
 			return false, fmt.Errorf("error getting user repo reference for owner %s, repo %s, %s ", owner, repoName, err)
@@ -196,8 +193,7 @@ func (p defaultGitProvider) UploadDeployKey(owner, repoName string, deployKey []
 
 	switch ownerType {
 	case AccountTypeOrg:
-		orgRef := NewOrgRepositoryRef(github.DefaultDomain, owner, repoName)
-
+		orgRef := NewOrgRepositoryRef(p.GetProviderDomain(), owner, repoName)
 		orgRepo, err := p.provider.OrgRepositories().Get(ctx, orgRef)
 		if err != nil {
 			return fmt.Errorf("error getting org repo reference for owner %s, repo %s, %s ", owner, repoName, err)
@@ -217,8 +213,7 @@ func (p defaultGitProvider) UploadDeployKey(owner, repoName string, deployKey []
 			return fmt.Errorf("error verifying deploy key %s existance for repo %s. %s", deployKeyName, repoName, err)
 		}
 	case AccountTypeUser:
-		userRef := NewUserRepositoryRef(github.DefaultDomain, owner, repoName)
-
+		userRef := NewUserRepositoryRef(p.GetProviderDomain(), owner, repoName)
 		userRepo, err := p.provider.UserRepositories().Get(ctx, userRef)
 		if err != nil {
 			return fmt.Errorf("error getting user repo reference for owner %s, repo %s, %s ", owner, repoName, err)
@@ -249,12 +244,12 @@ func (p defaultGitProvider) GetAccountType(owner string) (ProviderAccountType, e
 	defer ctx.Done()
 
 	_, err := p.provider.Organizations().Get(ctx, gitprovider.OrganizationRef{
-		Domain:       github.DefaultDomain,
+		Domain:       p.GetProviderDomain(),
 		Organization: owner,
 	})
 
 	if err != nil {
-		if errors.Is(err, gitprovider.ErrNotFound) {
+		if errors.Is(err, gitprovider.ErrNotFound) || strings.Contains(err.Error(), "404 Group Not Found") {
 			return AccountTypeUser, nil
 		}
 
@@ -355,7 +350,7 @@ func (p defaultGitProvider) GetOrgRepo(org string, repoName string) (gitprovider
 	ctx := context.Background()
 	defer ctx.Done()
 
-	orgRepoRef := NewOrgRepositoryRef(github.DefaultDomain, org, repoName)
+	orgRepoRef := NewOrgRepositoryRef(p.GetProviderDomain(), org, repoName)
 
 	repo, err := p.provider.OrgRepositories().Get(ctx, orgRepoRef)
 	if err != nil {
@@ -369,7 +364,7 @@ func (p defaultGitProvider) GetUserRepo(user string, repoName string) (gitprovid
 	ctx := context.Background()
 	defer ctx.Done()
 
-	userRepoRef := NewUserRepositoryRef(github.DefaultDomain, user, repoName)
+	userRepoRef := NewUserRepositoryRef(p.GetProviderDomain(), user, repoName)
 
 	repo, err := p.provider.UserRepositories().Get(ctx, userRepoRef)
 	if err != nil {
