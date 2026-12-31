@@ -1,9 +1,6 @@
 name: release
 
-on:
-  release:
-    types: [published]
-
+on: workflow_dispatch
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: wego-app
