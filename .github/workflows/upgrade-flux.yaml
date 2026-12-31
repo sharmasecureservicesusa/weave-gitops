@@ -1,10 +1,6 @@
 name: Update Components
 
-on:
-  workflow_dispatch:
-  schedule:
-    - cron: "0 * * * *"
-
+on: workflow_dispatch
 jobs:
   update-components:
     runs-on: ubuntu-latest
